@@ -21,6 +21,11 @@ let
       type = types.bool;
       default = true;
     };
+    optIn = mkOption {
+      description = "default the toggle to off because the opt-out has side effects";
+      type = types.bool;
+      default = false;
+    };
     references = mkOption {
       description = "documentation links";
       type = types.listOf types.str;

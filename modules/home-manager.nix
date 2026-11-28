@@ -28,12 +28,15 @@ let
     in
     {
       _file = e.file;
-      config = lib.mkIf (cfg.enable && cfg.programs.${e.id}.enable) (
-        lib.mkMerge [
-          { home.sessionVariables = data.env; }
-          (lib.mkIf data.enable data.settings)
-        ]
-      );
+      config = lib.mkMerge [
+        { doNotTrack.programs.${e.id}.enable = lib.mkDefault (!data.optIn); }
+        (lib.mkIf (cfg.enable && cfg.programs.${e.id}.enable) (
+          lib.mkMerge [
+            { home.sessionVariables = data.env; }
+            (lib.mkIf data.enable data.settings)
+          ]
+        ))
+      ];
     };
 
   cfg = config.doNotTrack;
@@ -63,7 +66,7 @@ in
         }
       );
       default = { };
-      description = "Per-program toggles. Every known program defaults to enabled.";
+      description = "Per-program toggles. On by default, except opt-in programs: those whose opt-out has side effects.";
     };
   };
 
