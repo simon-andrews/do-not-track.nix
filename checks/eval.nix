@@ -26,8 +26,16 @@ let
   noStandard = eval { doNotTrack.standard.enable = false; };
   goEnabled = eval { programs.go.enable = true; };
   goDisabled = eval { programs.go.enable = false; };
+  vscodeDefault = eval { programs.vscode.enable = true; };
+  vscodeOptedIn = eval {
+    programs.vscode.enable = true;
+    doNotTrack.programs.vscode.enable = true;
+  };
+  vscodeOptedInNoVscode = eval { doNotTrack.programs.vscode.enable = true; };
 
   vars = c: c.home.sessionVariables;
+  vscodeTelemetry =
+    c: c.programs.vscode.profiles.default.userSettings."telemetry.telemetryLevel" or null;
 
   check = name: cond: lib.optional (!cond) name;
 
@@ -49,7 +57,10 @@ let
     )
     ++ check "go telemetry untouched when go disabled" (
       (goDisabled.programs.go.telemetry.mode or null) == null
-    );
+    )
+    ++ check "opt-in program off by default" (vscodeTelemetry vscodeDefault == null)
+    ++ check "opt-in program applies when opted in" (vscodeTelemetry vscodeOptedIn == "off")
+    ++ check "opt-in program still gated on its enable" (vscodeTelemetry vscodeOptedInNoVscode == null);
 in
 if failures == [ ] then
   pkgs.runCommand "do-not-track-eval-tests" { } "touch $out"

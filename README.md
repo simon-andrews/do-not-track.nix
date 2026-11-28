@@ -42,6 +42,9 @@ $ printenv DO_NOT_TRACK HOMEBREW_NO_ANALYTICS
 
   # Re-enable telemetry for one program.
   doNotTrack.programs.homebrew.enable = false;
+
+  # Opt in to programs whose opt-out has side effects (off by default).
+  doNotTrack.programs.vscode.enable = true;
 }
 ```
 
